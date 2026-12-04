@@ -3,14 +3,30 @@
    - "reseau d'abord" : quand il y a Internet, la derniere version est toujours affichee ;
    - repli sur le cache quand on est hors ligne ;
    - skipWaiting + clients.claim : une nouvelle version devient active immediatement,
-     et la page se recharge toute seule (pas besoin de desinstaller/reinstaller). */
-const CACHE = "messagerie-v4";
+     et la page se recharge toute seule (pas besoin de desinstaller/reinstaller).
+   Les requetes vers Firebase (Realtime Database, Auth, CDN gstatic) sont
+   cross-origin : elles ne passent jamais par le cache et le temps réel
+   (WebSocket / long-polling) n'est pas interfere. */
+const CACHE = "messagerie-v5";
 const ASSETS = [
   "./",
   "./index.html",
   "./call.html",
   "./admin.html",
   "./connection.html",
+  "./css/shared.css",
+  "./css/index.css",
+  "./css/call.css",
+  "./css/admin.css",
+  "./css/connection.css",
+  "./js/firebase-config.js",
+  "./js/utils.js",
+  "./js/auth.js",
+  "./js/pwa.js",
+  "./js/index.js",
+  "./js/call.js",
+  "./js/admin.js",
+  "./js/connection.js",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
@@ -37,7 +53,7 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
-  // Les requetes vers Firebase (base, CDN) passent directement : rien a mettre en cache.
+  // Les requetes hors de notre origine (Firebase, CDN gstatic, WebRTC) passent directement.
   if (url.origin !== self.location.origin) return;
   event.respondWith((async () => {
     try {

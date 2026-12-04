@@ -1,0 +1,90 @@
+{
+  "rules": {
+    "users": {
+      "$key": {
+        ".read": "auth != null",
+        ".write": "auth != null && ( !data.exists() || root.child('users/' + $key + '/sessions/' + auth.uid).exists() || root.child('users/' + root.child('sessionIndex/' + auth.uid + '/userKey').val() + '/level').val() === 1 )",
+
+        "level": {
+          ".validate": "auth != null && ( !newData.exists() || (!data.exists() && newData.val() === 0) || (data.exists() && newData.val() === data.val()) || root.child('users/' + root.child('sessionIndex/' + auth.uid + '/userKey').val() + '/level').val() === 1 )"
+        },
+
+        "sessions": {
+          "$sid": {
+            ".write": "auth != null && $sid === auth.uid && ( newData.child('password').val() === root.child('users/' + $key + '/password').val() || (data.exists() && root.child('sessionIndex/' + auth.uid + '/userKey').val() === $key) )"
+          }
+        },
+
+        "conversations": {
+          "$cid": {
+            ".write": "auth != null && ( root.child('users/' + root.child('sessionIndex/' + auth.uid + '/userKey').val() + '/level').val() === 1 || ( ( root.child('sessionIndex/' + auth.uid + '/conversations/' + $cid).exists() || root.child('conversations/' + $cid + '/memberMap/' + root.child('sessionIndex/' + auth.uid + '/userKey').val()).val() === true ) && ( $key === root.child('sessionIndex/' + auth.uid + '/userKey').val() || root.child('conversations/' + $cid + '/memberMap/' + $key).val() === true || root.child('users/' + $key + '/conversations/' + $cid).exists() ) ) )",
+            ".validate": "auth != null && ( !newData.exists() || root.child('conversations/' + $cid + '/memberMap/' + $key).val() === true || root.child('sessionIndex/' + auth.uid + '/conversations/' + $cid).exists() || root.child('users/' + root.child('sessionIndex/' + auth.uid + '/userKey').val() + '/level').val() === 1 )"
+          }
+        },
+
+        "groups": {
+          "$gid": {
+            ".write": "auth != null && ( root.child('users/' + root.child('sessionIndex/' + auth.uid + '/userKey').val() + '/level').val() === 1 || ( ( root.child('sessionIndex/' + auth.uid + '/conversations/' + $gid).exists() || root.child('conversations/' + $gid + '/memberMap/' + root.child('sessionIndex/' + auth.uid + '/userKey').val()).val() === true ) && ( $key === root.child('sessionIndex/' + auth.uid + '/userKey').val() || root.child('conversations/' + $gid + '/memberMap/' + $key).val() === true || root.child('users/' + $key + '/groups/' + $gid).exists() ) ) )",
+            ".validate": "auth != null && ( !newData.exists() || root.child('conversations/' + $gid + '/memberMap/' + $key).val() === true || root.child('sessionIndex/' + auth.uid + '/conversations/' + $gid).exists() || root.child('users/' + root.child('sessionIndex/' + auth.uid + '/userKey').val() + '/level').val() === 1 )"
+          }
+        }
+      }
+    },
+
+    "conversations": {
+      "$cid": {
+        ".read": "auth != null && ( root.child('sessionIndex/' + auth.uid + '/conversations/' + $cid).exists() || root.child('users/' + root.child('sessionIndex/' + auth.uid + '/userKey').val() + '/level').val() === 1 )",
+        ".write": "auth != null && ( root.child('users/' + root.child('sessionIndex/' + auth.uid + '/userKey').val() + '/level').val() === 1 || root.child('sessionIndex/' + auth.uid + '/conversations/' + $cid).exists() || root.child('conversations/' + $cid + '/memberMap/' + root.child('sessionIndex/' + auth.uid + '/userKey').val()).val() === true || ( !data.exists() && newData.child('memberMap').child(root.child('sessionIndex/' + auth.uid + '/userKey').val()).val() === true ) )",
+
+        "messages": {
+          "$mid": {
+            ".validate": "auth != null && ( root.child('users/' + root.child('sessionIndex/' + auth.uid + '/userKey').val() + '/level').val() === 1 || ( newData.exists() && newData.child('senderId').val() === root.child('sessionIndex/' + auth.uid + '/userKey').val() && ( !data.exists() || data.child('senderId').val() === root.child('sessionIndex/' + auth.uid + '/userKey').val() ) ) || ( !newData.exists() && data.exists() && data.child('senderId').val() === root.child('sessionIndex/' + auth.uid + '/userKey').val() ) )"
+          }
+        }
+      }
+    },
+
+    "groups": {
+      "$gid": {
+        ".read": "auth != null && ( root.child('sessionIndex/' + auth.uid + '/conversations/' + $gid).exists() || root.child('users/' + root.child('sessionIndex/' + auth.uid + '/userKey').val() + '/level').val() === 1 )",
+        ".write": "auth != null && ( root.child('users/' + root.child('sessionIndex/' + auth.uid + '/userKey').val() + '/level').val() === 1 || root.child('sessionIndex/' + auth.uid + '/conversations/' + $gid).exists() || root.child('conversations/' + $gid + '/memberMap/' + root.child('sessionIndex/' + auth.uid + '/userKey').val()).val() === true || ( !data.exists() && newData.child('memberMap').child(root.child('sessionIndex/' + auth.uid + '/userKey').val()).val() === true ) )"
+      }
+    },
+
+    "calls": {
+      "$cid": {
+        "$callId": {
+          ".read": "auth != null && ( root.child('sessionIndex/' + auth.uid + '/conversations/' + $cid).exists() || root.child('users/' + root.child('sessionIndex/' + auth.uid + '/userKey').val() + '/level').val() === 1 )",
+          ".write": "auth != null && ( root.child('users/' + root.child('sessionIndex/' + auth.uid + '/userKey').val() + '/level').val() === 1 || root.child('sessionIndex/' + auth.uid + '/conversations/' + $cid).exists() || root.child('conversations/' + $cid + '/memberMap/' + root.child('sessionIndex/' + auth.uid + '/userKey').val()).val() === true )",
+
+          "offerCandidates": {
+            "$cand": {
+              ".write": "auth != null && ( root.child('sessionIndex/' + auth.uid + '/conversations/' + $cid).exists() || root.child('users/' + root.child('sessionIndex/' + auth.uid + '/userKey').val() + '/level').val() === 1 )"
+            }
+          },
+          "answerCandidates": {
+            "$cand": {
+              ".write": "auth != null && ( root.child('sessionIndex/' + auth.uid + '/conversations/' + $cid).exists() || root.child('users/' + root.child('sessionIndex/' + auth.uid + '/userKey').val() + '/level').val() === 1 )"
+            }
+          }
+        }
+      }
+    },
+
+    "sessionIndex": {
+      "$authUid": {
+        ".write": "auth != null && $authUid === auth.uid",
+
+        "userKey": {
+          ".validate": "auth != null && ( newData.val() === null || root.child('users/' + newData.val() + '/sessions/' + auth.uid).exists() )"
+        },
+
+        "conversations": {
+          "$cid": {
+            ".validate": "auth != null && ( newData.val() === null || root.child('users/' + root.child('sessionIndex/' + auth.uid + '/userKey').val() + '/conversations/' + $cid).exists() || root.child('conversations/' + $cid + '/memberMap/' + root.child('sessionIndex/' + auth.uid + '/userKey').val()).val() === true )"
+          }
+        }
+      }
+    }
+  }
+}
