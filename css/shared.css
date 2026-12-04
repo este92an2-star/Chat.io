@@ -1,0 +1,25 @@
+/* ===== Composants et utilitaires communs a toutes les pages ===== */
+button,input{font:inherit}
+button,.btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.hidden{display:none!important}
+
+/* Bouton de base : chaque page surcharge couleurs/fonds via ses variables. */
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:600}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),#8e7cff);border:0;color:#fff}
+.btn.danger{background:var(--danger);border:0;color:#fff}
+
+/* Carte modale / panneau */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+
+/* Avatar generique (initiales ou photo) */
+.avatar{border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:800;flex:none;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+
+/* Toast de notification (utilise par index via #toast) */
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(16px);background:#1f2937;color:#fff;padding:12px 18px;border-radius:999px;font-size:13px;box-shadow:0 12px 30px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:.25s ease;z-index:40;border:1px solid rgba(255,255,255,.06)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.success{background:#0f766e}
+.toast.error{background:#b91c1c}
+.toast.info{background:#1d4ed8}
