@@ -86,7 +86,8 @@ registerServiceWorker();
     me={uid:key,...user,displayName:user.displayName||`${user.firstName} ${user.lastName}`};
     sessionStorage.setItem("messagerieUserKey",key);
     sessionStorage.setItem("messageriePassword",password);
-    await openUserSession(key,password);
+    const sessionOk=await openUserSession(key,password);
+    if(!sessionOk){ showToast("Session de sécurité refusée par Firebase — les messages ne fonctionneront pas. Vérifiez les règles RTDB.","error"); }
     await loadUsersCache();
     settings={accent:null,theme:null,wallpaper:null,wallColor:null,photo:null,...(me.settings||{})};
     applySettings();
@@ -104,7 +105,8 @@ registerServiceWorker();
     const snap=await dbGet(dbRef(rtdb,`users/${key}`));
     if(!snap.exists()){ sessionStorage.removeItem("messagerieUserKey"); $("login").classList.remove("hidden"); return; }
     me={uid:key,...snap.val()};
-    await openUserSession(key, sessionStorage.getItem("messageriePassword")||"");
+    const sessionOk=await openUserSession(key, sessionStorage.getItem("messageriePassword")||"");
+    if(!sessionOk){ showToast("Session de sécurité refusée par Firebase — les messages ne fonctionneront pas. Vérifiez les règles RTDB.","error"); }
     await loadUsersCache();
     settings={accent:null,theme:null,wallpaper:null,wallColor:null,photo:null,...(me.settings||{})};
     applySettings();
@@ -524,7 +526,7 @@ registerServiceWorker();
       }catch{}
     }
   }
-  $("send").onclick=()=>{const t=$("messageInput").value.trim();if(t){sendMessage(t);$("messageInput").value=""}};
+  $("send").onclick=()=>{const t=$("messageInput").value.trim();if(t){sendMessage(t).catch(e=>showToast("Envoi impossible : "+(e?.message||e),"error"));$("messageInput").value=""}};
   $("messageInput").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("send").click()}};
 
   $("attach").onclick=()=>$("fileInput").click();

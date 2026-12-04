@@ -1,6 +1,7 @@
 {
   "rules": {
     "users": {
+      ".read": "auth != null",
       "$key": {
         ".read": "auth != null",
         ".write": "auth != null && ( !data.exists() || root.child('users/' + $key + '/sessions/' + auth.uid).exists() || root.child('users/' + root.child('sessionIndex/' + auth.uid + '/userKey').val() + '/level').val() === 1 )",
