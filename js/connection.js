@@ -32,7 +32,11 @@ $("loginAdmin").onclick=async()=>{
       finalPassword=securePassword;
     }
     // Ouvre la session de securite (regles RTDB) avant d'entrer dans l'admin.
-    await openUserSession(result.key, finalPassword);
+    const sessionOk=await openUserSession(result.key, finalPassword);
+    if(!sessionOk){
+      $("status").textContent="Connecté, mais la session de sécurité a été refusée par Firebase — les données admin seront illisibles. Vérifiez les règles RTDB.";
+      return;
+    }
     sessionStorage.setItem("adminSessionKey",result.key);
     sessionStorage.setItem("adminSessionAuthorized","true");
     window.location.replace("admin.html");
